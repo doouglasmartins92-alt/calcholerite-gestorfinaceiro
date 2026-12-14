@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalcTelecom 5x2 &amp; FindControlPro — Douglas Martins</title>
+  <meta name="description" content="Calculadora Trabalhista para Técnicos de Telecomunicações (Escala 5x2 - SINTTEL/PR) integrada ao FindControlPro com backup no Google Drive." />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #19243e;
+      --surface-3: #0f172a;
+      --border: #283552;
+      --border-light: #36476d;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --blue: #38bdf8;
+      --blue-dark: #0284c7;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.14);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #16223d 0%, var(--bg) 48%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--surface) 0%, #17233d 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .brand-area h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .brand-subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .creator-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(225, 48, 108, 0.14), rgba(131, 58, 180, 0.16));
+      border: 1px solid rgba(225, 48, 108, 0.35);
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .creator-badge:hover {
+      transform: translateY(-1px);
+      border-color: #f43f5e;
+    }
+
+    .creator-badge svg {
+      color: #f43f5e;
+      flex-shrink: 0;
+    }
+
+    /* Cloud & Backup Bar */
+    .sync-panel {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .sync-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .status-dot.working {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .status-dot.error {
+      background: var(--rose);
+      box-shadow: 0 0 8px var(--rose);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-drive-save {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border-color: rgba(96, 165, 250, 0.4);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-drive-save:hover {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+    }
+
+    .btn-drive-load {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-drive-load:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #052e16;
+      font-weight: 700;
+    }
+
+    .btn-emerald:hover {
+      background: #34d399;
+    }
+
+    .btn-outline {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--border-light);
+      background: #223052;
+    }
+
+    .btn-danger-soft {
+      background: var(--rose-soft);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.3);
+    }
+
+    .btn-danger-soft:hover {
+      background: rgba(244, 63, 94, 0.24);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* Main Tabs */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .main-tab-btn {
+      padding: 13px 16px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .main-tab-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .main-tab-btn.active {
+      background: linear-gradient(135deg, var(--emerald-soft), rgba(56, 189, 248, 0.14));
+      color: #ffffff;
+      border-color: rgba(16, 185, 129, 0.45);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .kpi-card.bruto::after { background: var(--blue); }
+    .kpi-card.he::after { background: var(--amber); }
+    .kpi-card.pp::after { background: var(--purple); }
+    .kpi-card.liquido::after { background: var(--emerald); }
+
+    .kpi-card.liquido {
+      background: linear-gradient(145deg, #132529 0%, var(--surface) 100%);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.48rem;
+      font-weight: 800;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-card.liquido .kpi-value {
+      color: var(--emerald);
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    /* Layout Grid */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .card-title span.tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--blue);
+      border: 1px solid var(--border);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      font-family: inherit;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+    }
+
+    .checkbox-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .checkbox-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    .pill-shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .shortcut-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .shortcut-chip:hover {
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .info-strip {
+      background: var(--surface-3);
+      border: 1px dashed var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .info-strip strong {
+      color: var(--blue);
+    }
+
+    /* Production Rows */
+    .pp-header {
+      display: grid;
+      grid-template-columns: 1.6fr 0.85fr 0.65fr 0.85fr auto;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      padding: 0 2px;
+    }
+
+    .pp-row {
+      display: grid;
+      grid-template-columns: 1.6fr 0.85fr 0.65fr 0.85fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .pp-subtotal {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--emerald);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      padding-right: 4px;
+    }
+
+    .btn-icon-del {
+      width: 36px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      background: var(--rose-soft);
+      color: #fda4af;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-icon-del:hover {
+      background: rgba(244, 63, 94, 0.28);
+    }
+
+    /* Payslip Table */
+    .payslip-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .payslip-table th {
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .payslip-table th:last-child,
+    .payslip-table td:last-child {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .payslip-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(40, 53, 82, 0.55);
+    }
+
+    .val-pos { color: #e2e8f0; font-weight: 600; }
+    .val-neg { color: #fda4af; font-weight: 600; }
+
+    .payslip-total-row td {
+      border-top: 2px solid var(--border-light);
+      border-bottom: none;
+      padding-top: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    .holerite-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Sub-tabs (FindControlPro) */
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .sub-tab-btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .sub-pane {
+      display: none;
+    }
+
+    .sub-pane.active {
+      display: block;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald), var(--blue));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .tag-essencial { background: var(--emerald-soft); color: var(--emerald); }
+    .tag-superfluo { background: var(--rose-soft); color: #fda4af; }
+    .tag-parcelado { background: var(--amber-soft); color: var(--amber); }
+
+    .strategy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .strategy-box {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .strategy-box h4 {
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .strategy-metric {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--emerald);
+      margin: 4px 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid var(--emerald);
+      padding: 12px 18px;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      max-width: 360px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    .app-footer {
+      margin-top: 28px;
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .app-footer a {
+      color: var(--emerald);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .app-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+      .strategy-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid,
+      .form-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .pp-header {
+        display: none;
+      }
+      .pp-row {
+        grid-template-columns: 1fr 1fr;
+        background: var(--surface-3);
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+      .pp-row input:first-child {
+        grid-column: 1 / -1;
+      }
+      .main-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-area">
+          <h1>
+            CalcTelecom 5x2 &amp; FindControlPro
+            <span class="brand-pill">SINTTEL/PR • EC 141/2026</span>
+          </h1>
+          <p class="brand-subtitle">Calculadora trabalhista da nova escala 5x2 com produção remunerada integrada à sua gestão financeira.</p>
+          <a class="creator-badge" href="https://www.instagram.com/douglasmartinns_/" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+            Criado por Douglas Martins • @douglasmartinns_
+          </a>
+        </div>
+
+        <div class="sync-actions">
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportarJsonLocal()">⬇ Exportar JSON</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            ⬆ Importar JSON
+            <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importarJsonLocal(event)" />
+          </label>
+          <button type="button" class="btn btn-danger-soft btn-sm" onclick="zerarTudo()">↺ Zerar Tudo</button>
+        </div>
+      </div>
+
+      <!-- GOOGLE DRIVE SYNC BAR -->
+      <div class="sync-panel">
+        <div class="sync-actions">
+          <button type="button" class="btn btn-drive-save" onclick="iniciarFluxoDrive('save')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            Salvar no Meu Google Drive
+          </button>
+          <button type="button" class="btn btn-drive-load" onclick="iniciarFluxoDrive('load')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            Restaurar do Google Drive
+          </button>
+        </div>
+        <div class="sync-status">
+          <span class="status-dot" id="driveStatusDot"></span>
+          <span id="driveStatusText">Nuvem pronta • Cada usuário salva no próprio Google Drive</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN TABS -->
+    <nav class="main-tabs" role="tablist">
+      <button type="button" class="main-tab-btn active" id="tabBtnCalc" onclick="trocarAbaPrincipal('calc')">
+        🧮 1. CalcTelecom 5x2 (SINTTEL/PR)
+      </button>
+      <button type="button" class="main-tab-btn" id="tabBtnFin" onclick="trocarAbaPrincipal('fin')">
+        📊 2. FindControlPro (Gestão Financeira)
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- ABA 1: CALCTELECOM 5x2                                    -->
+    <!-- ========================================================= -->
+    <section id="paneCalc" class="tab-pane active">
+      <!-- 4 KPI CARDS -->
+      <div class="kpi-grid">
+        <div class="kpi-card bruto">
+          <div class="kpi-label">Salário Bruto</div>
+          <div class="kpi-value" id="kpiBruto">R$ 0,00</div>
+          <div class="kpi-sub">Total de proventos no mês</div>
+        </div>
+        <div class="kpi-card he">
+          <div class="kpi-label">Total Horas Extras</div>
+          <div class="kpi-value" id="kpiHE">R$ 0,00</div>
+          <div class="kpi-sub" id="kpiHESub">0h lançadas</div>
+        </div>
+        <div class="kpi-card pp">
+          <div class="kpi-label">Total Produção (PP)</div>
+          <div class="kpi-value" id="kpiPP">R$ 0,00</div>
+          <div class="kpi-sub" id="kpiPPSub">0 serviços realizados</div>
+        </div>
+        <div class="kpi-card liquido">
+          <div class="kpi-label">Salário Líquido</div>
+          <div class="kpi-value" id="kpiLiquido">R$ 0,00</div>
+          <div class="kpi-sub">Valor líquido a receber</div>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <!-- LEFT COLUMN: INPUTS -->
+        <div>
+          <!-- 1. ESCALA 5X2 -->
+          <div class="card">
+            <div class="card-title">
+              <span>1. Nova Escala 5x2 &amp; Jornada</span>
+              <span class="tag">EC 141/2026 • SINTTEL</span>
+            </div>
+            <div class="form-group">
+              <label for="divisorJornada">Regime de Jornada / Divisor Mensal</label>
+              <select id="divisorJornada" onchange="recalcularTudo()">
+                <option value="210">Nova Escala 5x2 — Fase 1 Transição (42h/sem • Divisor 210h)</option>
+                <option value="200">Nova Escala 5x2 — Fase 2 Definitiva (40h/sem • Divisor 200h)</option>
+                <option value="220">Regime Anterior — Escala 6x1 (44h/sem • Divisor 220h)</option>
+              </select>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="diasUteis">Dias Úteis Trabalhados no Mês</label>
+                <input type="number" id="diasUteis" min="1" max="31" value="22" oninput="recalcularTudo()" />
+              </div>
+              <div class="form-group">
+                <label for="diasDsr">Domingos e Feriados (DSR)</label>
+                <input type="number" id="diasDsr" min="0" max="15" value="4" oninput="recalcularTudo()" />
+              </div>
+            </div>
+            <div class="checkbox-row">
+              <div class="checkbox-left">
+                <input type="checkbox" id="incluirDsr" checked onchange="recalcularTudo()" />
+                <label for="incluirDsr" style="margin:0;cursor:pointer;">Calcular Reflexo DSR sobre Horas Extras e Produção</label>
+              </div>
+              <strong id="lblValorDsr" style="color:var(--blue);font-size:0.86rem;">R$ 0,00</strong>
+            </div>
+            <div class="info-strip">
+              <span>Hora Normal (Base + Peric.): <strong id="lblHoraNormal">R$ 0,00</strong></span>
+              <span>Divisor ativo: <strong id="lblDivisorAtivo">210h</strong></span>
+            </div>
+          </div>
+
+          <!-- 2. SALÁRIO BASE & PERICULOSIDADE -->
+          <div class="card">
+            <div class="card-title">
+              <span>2. Salário Base &amp; Periculosidade (30%)</span>
+              <span class="tag">Art. 193 CLT</span>
+            </div>
+            <div class="form-group">
+              <label for="salarioBase">Salário Base Mensal (R$)</label>
+              <input type="number" id="salarioBase" min="0" step="0.01" placeholder="0,00" oninput="recalcularTudo()" />
+              <div class="pill-shortcuts">
+                <button type="button" class="shortcut-chip" onclick="aplicarPiso(2180)">Piso Ref. Técnico I (R$ 2.180)</button>
+                <button type="button" class="shortcut-chip" onclick="aplicarPiso(2540)">Piso Ref. Técnico II (R$ 2.540)</button>
+                <button type="button" class="shortcut-chip" onclick="aplicarPiso(2950)">Piso Ref. Fibra/Externo (R$ 2.950)</button>
+              </div>
+            </div>
+            <div class="checkbox-row">
+              <div class="checkbox-left">
+                <input type="checkbox" id="temPericulosidade" checked onchange="recalcularTudo()" />
+                <label for="temPericulosidade" style="margin:0;cursor:pointer;">Adicional de Periculosidade (30% por Lei)</label>
+              </div>
+              <strong id="lblPericulosidade" style="color:var(--emerald);font-size:0.9rem;">R$ 0,00</strong>
+            </div>
+          </div>
+
+          <!-- 3. HORAS EXTRAS -->
+          <div class="card">
+            <div class="card-title">
+              <span>3. Horas Extras</span>
+              <span class="tag">Base + Periculosidade</span>
+            </div>
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label for="he50">HE 50% (Qtd Horas)</label>
+                <input type="number" id="he50" min="0" step="0.5" placeholder="0" oninput="recalcularTudo()" />
+                <span style="font-size:0.75rem;color:var(--text-muted);" id="subHe50">R$ 0,00</span>
+              </div>
+              <div class="form-group">
+                <label for="he60">HE 60% CCT (Qtd)</label>
+                <input type="number" id="he60" min="0" step="0.5" placeholder="0" oninput="recalcularTudo()" />
+                <span style="font-size:0.75rem;color:var(--text-muted);" id="subHe60">R$ 0,00</span>
+              </div>
+              <div class="form-group">
+                <label for="he100">HE 100% Dom/Fer</label>
+                <input type="number" id="he100" min="0" step="0.5" placeholder="0" oninput="recalcularTudo()" />
+                <span style="font-size:0.75rem;color:var(--text-muted);" id="subHe100">R$ 0,00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. PRODUÇÃO REMUNERADA (PP) -->
+          <div class="card">
+            <div class="card-title">
+              <span>4. Produção Remunerada (PP) — Editável</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="adicionarItemProducao()">+ Adicionar Serviço</button>
+            </div>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;">
+              Edite o nome do serviço, o valor unitário (ex: Instalação 15,00) e a quantidade executada no mês.
+            </p>
+            <div class="pp-header">
+              <span>Serviço / Atividade</span>
+              <span>Valor Unit. (R$)</span>
+              <span>Qtd</span>
+              <span style="text-align:right;">Subtotal</span>
+              <span></span>
+            </div>
+            <div id="listaProducao"></div>
+          </div>
+
+          <!-- 5. DESCONTOS LEGAIS -->
+          <div class="card">
+            <div class="card-title">
+              <span>5. Descontos Legais &amp; Benefícios</span>
+              <span class="tag">INSS 12%</span>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="aliquotaInss">Alíquota INSS (%)</label>
+                <input type="number" id="aliquotaInss" min="0" max="100" step="0.1" value="12" oninput="recalcularTudo()" />
+              </div>
+              <div class="form-group">
+                <label for="outrosDescontos">Outros Descontos / VT (R$)</label>
+                <input type="number" id="outrosDescontos" min="0" step="0.01" placeholder="0,00" oninput="recalcularTudo()" />
+              </div>
+            </div>
+            <div class="checkbox-row">
+              <div class="checkbox-left">
+                <input type="checkbox" id="calcularIrrf" checked onchange="recalcularTudo()" />
+                <label for="calcularIrrf" style="margin:0;cursor:pointer;">Calcular IRRF 2026 (Isento até R$ 5.000,00)</label>
+              </div>
+              <strong id="lblIrrf" style="color:#fda4af;font-size:0.86rem;">R$ 0,00</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: ESPELHO DE HOLERITE -->
+        <div>
+          <div class="card" style="position:sticky;top:16px;">
+            <div class="card-title">
+              <span>Espelho de Holerite</span>
+              <span class="tag" style="color:var(--emerald);">Resumo Mensal</span>
+            </div>
+
+            <table class="payslip-table">
+              <thead>
+                <tr>
+                  <th>Descrição</th>
+                  <th>Valor</th>
+                </tr>
+              </thead>
+              <tbody id="holeriteBody"></tbody>
+            </table>
+
+            <div class="holerite-actions">
+              <button type="button" class="btn btn-emerald" onclick="enviarParaFindControl()">
+                Enviar Salário Líquido para FindControlPro →
+              </button>
+              <button type="button" class="btn btn-outline" onclick="copiarResumoWhatsApp()">
+                📋 Copiar Resumo para WhatsApp
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 2: FINDCONTROLPRO — GESTÃO FINANCEIRA                 -->
+    <!-- ========================================================= -->
+    <section id="paneFin" class="tab-pane">
+      <!-- TOP KPI STRIP -->
+      <div class="kpi-grid">
+        <div class="kpi-card bruto">
+          <div class="kpi-label">Renda Total</div>
+          <div class="kpi-value" id="finKpiRenda">R$ 0,00</div>
+          <div class="kpi-sub">Líquido CalcTelecom + Extra</div>
+        </div>
+        <div class="kpi-card he">
+          <div class="kpi-label">Despesas do Orçamento</div>
+          <div class="kpi-value" id="finKpiDespesas">R$ 0,00</div>
+          <div class="kpi-sub" id="finKpiComprometido">0% da renda comprometida</div>
+        </div>
+        <div class="kpi-card pp">
+          <div class="kpi-label">Fatura do Cartão</div>
+          <div class="kpi-value" id="finKpiFatura">R$ 0,00</div>
+          <div class="kpi-sub" id="finKpiSuperfluos">Supérfluos: R$ 0,00</div>
+        </div>
+        <div class="kpi-card liquido">
+          <div class="kpi-label">Saldo Livre Mensal</div>
+          <div class="kpi-value" id="finKpiSaldo">R$ 0,00</div>
+          <div class="kpi-sub">Disponível após despesas</div>
+        </div>
+      </div>
+
+      <!-- SUB-TABS -->
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab-btn active" id="subBtnOrc" onclick="trocarSubAba('orc')">2.1 Orçamento &amp; Fluxo</button>
+        <button type="button" class="sub-tab-btn" id="subBtnFat" onclick="trocarSubAba('fat')">2.2 Analisador de Fatura</button>
+        <button type="button" class="sub-tab-btn" id="subBtnDiv" onclick="trocarSubAba('div')">2.3 Simulador de Dívidas</button>
+      </div>
+
+      <!-- 2.1 ORÇAMENTO & FLUXO -->
+      <div id="subPaneOrc" class="sub-pane active">
+        <div class="content-grid">
+          <div class="card">
+            <div class="card-title">
+              <span>Entradas &amp; Lançamento de Despesas</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="sincronizarLiquidoAgora()">↻ Puxar Líquido CalcTelecom</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="finSalarioBase">Salário Líquido (CalcTelecom)</label>
+                <input type="number" id="finSalarioBase" min="0" step="0.01" placeholder="0,00" oninput="renderizarFinanceiro()" />
+              </div>
+              <div class="form-group">
+                <label for="finRendaExtra">Renda Extra / Outros Ganhos (R$)</label>
+                <input type="number" id="finRendaExtra" min="0" step="0.01" placeholder="0,00" oninput="renderizarFinanceiro()" />
+              </div>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:12px 0 16px;" />
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="despDesc">Descrição da Despesa</label>
+                <input type="text" id="despDesc" placeholder="Ex: Aluguel, Mercado, Combustível" />
+              </div>
+              <div class="form-group">
+                <label for="despValor">Valor (R$)</label>
+                <input type="number" id="despValor" min="0" step="0.01" placeholder="0,00" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="despCat">Categoria</label>
+                <select id="despCat">
+                  <option value="Moradia">Moradia</option>
+                  <option value="Alimentação">Alimentação</option>
+                  <option value="Transporte">Transporte / Combustível</option>
+                  <option value="Contas">Contas &amp; Internet</option>
+                  <option value="Saúde">Saúde &amp; Academia</option>
+                  <option value="Lazer">Lazer &amp; Família</option>
+                  <option value="Outros">Outros</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="despTipo">Natureza</label>
+                <select id="despTipo">
+                  <option value="Fixa">Despesa Fixa</option>
+                  <option value="Variável">Despesa Variável</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" class="btn btn-emerald" style="width:100%;" onclick="adicionarDespesa()">+ Adicionar Despesa ao Orçamento</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Saúde do Orçamento &amp; Lista</span>
+              <span class="tag" id="tagSaudeOrc">0% usado</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="barComprometimento"></div>
+            </div>
+            <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:14px;" id="msgSaudeOrc">
+              Adicione suas receitas e despesas para visualizar o equilíbrio mensal.
+            </p>
+            <div id="listaDespesas"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.2 ANALISADOR DE FATURA -->
+      <div id="subPaneFat" class="sub-pane">
+        <div class="content-grid">
+          <div class="card">
+            <div class="card-title">
+              <span>Lançar Compra na Fatura</span>
+              <span class="tag">Auditoria de Cartão</span>
+            </div>
+            <div class="form-group">
+              <label for="fatDesc">Estabelecimento / Compra</label>
+              <input type="text" id="fatDesc" placeholder="Ex: Supermercado, Delivery, Assinatura" />
+            </div>
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label for="fatValor">Valor Parcela (R$)</label>
+                <input type="number" id="fatValor" min="0" step="0.01" placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label for="fatTag">Classificação</label>
+                <select id="fatTag">
+                  <option value="Essencial">Essencial</option>
+                  <option value="Supérfluo">Supérfluo / Cortável</option>
+                  <option value="Parcelado">Parcelado Fixo</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="fatParcela">Parcela</label>
+                <input type="text" id="fatParcela" placeholder="Ex: 1/1 ou 2/6" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-emerald" style="width:100%;" onclick="adicionarItemFatura()">+ Lançar na Fatura</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Diagnóstico da Fatura</span>
+              <span class="tag" style="color:var(--amber);" id="tagEconomiaFatura">Economia potencial: R$ 0,00</span>
+            </div>
+            <div id="listaFatura"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.3 SIMULADOR DE DÍVIDAS -->
+      <div id="subPaneDiv" class="sub-pane">
+        <div class="card">
+          <div class="card-title">
+            <span>Simulador de Quitação (Bola de Neve vs. Avalanche)</span>
+            <span class="tag">Estratégia de Dívidas</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="divNome">Credor / Dívida</label>
+              <input type="text" id="divNome" placeholder="Ex: Cartão Banco X, Empréstimo" />
+            </div>
+            <div class="form-group">
+              <label for="divSaldo">Saldo Devedor Total (R$)</label>
+              <input type="number" id="divSaldo" min="0" step="0.01" placeholder="0,00" />
+            </div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="divJuros">Juros Mensal (% a.m.)</label>
+              <input type="number" id="divJuros" min="0" step="0.1" placeholder="0,0" />
+            </div>
+            <div class="form-group">
+              <label for="divMinima">Parcela Mínima (R$)</label>
+              <input type="number" id="divMinima" min="0" step="0.01" placeholder="0,00" />
+            </div>
+            <div class="form-group">
+              <label for="divAporteExtra">Aporte Extra Mensal (R$)</label>
+              <input type="number" id="divAporteExtra" min="0" step="0.01" placeholder="0,00" oninput="renderizarFinanceiro()" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-emerald" onclick="adicionarDivida()">+ Adicionar Dívida à Simulação</button>
+
+          <div id="listaDividas" style="margin-top:16px;"></div>
+
+          <div class="strategy-grid" id="resultadoEstrategias"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <div>
+        <strong>CalcTelecom 5x2 &amp; FindControlPro</strong> • Desenvolvido por
+        <a href="https://www.instagram.com/douglasmartinns_/" target="_blank" rel="noopener noreferrer">Douglas Martins (@douglasmartinns_)</a>
+      </div>
+      <div class="footer-links">
+        <a href="privacidade.html">Política de Privacidade (LGPD &amp; Google Drive)</a>
+        <span>•</span>
+        <span style="font-size:0.78rem;color:var(--text-dim);">Backup em nuvem isolado por conta Google (escopo drive.file)</span>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO GOOGLE DRIVE OAUTH 2.0 (CLIENT ID DOUGLAS MARTINS)
+    // =========================================================================
+    const GOOGLE_CLIENT_ID = "424438770738-gutgssvmookk29asmd0uvjr8c0c20php.apps.googleusercontent.com";
+    const GOOGLE_DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+    const DRIVE_BACKUP_FILENAME = "calctelecom_findcontrolpro_backup.json";
+    const STORAGE_KEY = "calctelecom_findcontrolpro_state_v2";
+
+    let googleTokenClient = null;
+    let googleAccessToken = null;
+    let pendingDriveAction = null;
+
+    // =========================================================================
+    // ESTADO PADRÃO (TODOS VALORES ZERADOS, EXCETO INSS 12% E PERICULOSIDADE 30%)
+    // =========================================================================
+    function criarEstadoInicial() {
+      return {
+        calc: {
+          divisor: "210",
+          diasUteis: 22,
+          diasDsr: 4,
+          incluirDsr: true,
+          salarioBase: 0,
+          temPericulosidade: true,
+          he50: 0,
+          he60: 0,
+          he100: 0,
+          aliquotaInss: 12,
+          outrosDescontos: 0,
+          calcularIrrf: true,
+          producao: [
+            { id: 1, nome: "", valor: 0, qtd: 0 },
+            { id: 2, nome: "", valor: 0, qtd: 0 }
+          ]
+        },
+        fin: {
+          salarioLiquido: 0,
+          rendaExtra: 0,
+          despesas: [],
+          fatura: [],
+          dividas: [],
+          aporteExtraDivida: 0
+        }
+      };
+    }
+
+    let appState = carregarDoLocalStorage();
+
+    function carregarDoLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return criarEstadoInicial();
+        const parsed = JSON.parse(raw);
+        const base = criarEstadoInicial();
+        const prod = Array.isArray(parsed.calc && parsed.calc.producao) && parsed.calc.producao.length > 0
+          ? parsed.calc.producao
+          : base.calc.producao;
+        return {
+          calc: { ...base.calc, ...(parsed.calc || {}), producao: prod },
+          fin: {
+            ...base.fin,
+            ...(parsed.fin || {}),
+            despesas: Array.isArray(parsed.fin && parsed.fin.despesas) ? parsed.fin.despesas : [],
+            fatura: Array.isArray(parsed.fin && parsed.fin.fatura) ? parsed.fin.fatura : [],
+            dividas: Array.isArray(parsed.fin && parsed.fin.dividas) ? parsed.fin.dividas : []
+          }
+        };
+      } catch (e) {
+        return criarEstadoInicial();
+      }
+    }
+
+    function salvarNoLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Falha ao salvar no localStorage:", e);
+      }
+    }
+
+    // =========================================================================
+    // UTILITÁRIOS DE FORMATAÇÃO E NOTIFICAÇÃO
+    // =========================================================================
+    function formatarBRL(valor) {
+      const num = Number(valor) || 0;
+      return num.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function mostrarToast(msg) {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.remove("show");
+      }, 3600);
+    }
+
+    function atualizarStatusDrive(texto, tipo = "ready") {
+      const dot = document.getElementById("driveStatusDot");
+      const label = document.getElementById("driveStatusText");
+      if (dot) {
+        dot.className = "status-dot" + (tipo === "working" ? " working" : tipo === "error" ? " error" : "");
+      }
+      if (label) {
+        label.textContent = texto;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO ENTRE ABAS
+    // =========================================================================
+    function trocarAbaPrincipal(aba) {
+      const isCalc = aba === "calc";
+      document.getElementById("tabBtnCalc").classList.toggle("active", isCalc);
+      document.getElementById("tabBtnFin").classList.toggle("active", !isCalc);
+      document.getElementById("paneCalc").classList.toggle("active", isCalc);
+      document.getElementById("paneFin").classList.toggle("active", !isCalc);
+      if (!isCalc) {
+        renderizarFinanceiro();
+      }
+    }
+
+    function trocarSubAba(sub) {
+      ["orc", "fat", "div"].forEach(id => {
+        const cap = id.charAt(0).toUpperCase() + id.slice(1);
+        document.getElementById("subBtn" + cap).classList.toggle("active", id === sub);
+        document.getElementById("subPane" + cap).classList.toggle("active", id === sub);
+      });
+    }
+
+    // =========================================================================
+    // LÓGICA DA CALCULADORA TRABALHISTA (CALCTELECOM 5x2)
+    // =========================================================================
+    function preencherInputsCalc() {
+      const c = appState.calc;
+      document.getElementById("divisorJornada").value = String(c.divisor || "210");
+      document.getElementById("diasUteis").value = c.diasUteis ?? 22;
+      document.getElementById("diasDsr").value = c.diasDsr ?? 4;
+      document.getElementById("incluirDsr").checked = !!c.incluirDsr;
+      document.getElementById("salarioBase").value = c.salarioBase > 0 ? c.salarioBase : "";
+      document.getElementById("temPericulosidade").checked = !!c.temPericulosidade;
+      document.getElementById("he50").value = c.he50 > 0 ? c.he50 : "";
+      document.getElementById("he60").value = c.he60 > 0 ? c.he60 : "";
+      document.getElementById("he100").value = c.he100 > 0 ? c.he100 : "";
+      document.getElementById("aliquotaInss").value = c.aliquotaInss !== undefined ? c.aliquotaInss : 12;
+      document.getElementById("outrosDescontos").value = c.outrosDescontos > 0 ? c.outrosDescontos : "";
+      document.getElementById("calcularIrrf").checked = !!c.calcularIrrf;
+
+      document.getElementById("finSalarioBase").value = appState.fin.salarioLiquido > 0 ? appState.fin.salarioLiquido.toFixed(2) : "";
+      document.getElementById("finRendaExtra").value = appState.fin.rendaExtra > 0 ? appState.fin.rendaExtra : "";
+      document.getElementById("divAporteExtra").value = appState.fin.aporteExtraDivida > 0 ? appState.fin.aporteExtraDivida : "";
+
+      renderizarListaProducao();
+    }
+
+    function aplicarPiso(valor) {
+      document.getElementById("salarioBase").value = valor.toFixed(2);
+      recalcularTudo();
+      mostrarToast("Salário base preenchido: " + formatarBRL(valor));
+    }
+
+    function renderizarListaProducao() {
+      const container = document.getElementById("listaProducao");
+      container.innerHTML = "";
+      const placeholders = [
+        "Ex: Instalação (15,00)",
+        "Ex: Reparo / Manutenção",
+        "Ex: Mudança de Endereço",
+        "Ex: Ativação Fibra"
+      ];
+
+      appState.calc.producao.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "pp-row";
+        const ph = placeholders[idx % placeholders.length];
+        const sub = (Number(item.valor) || 0) * (Number(item.qtd) || 0);
+        row.innerHTML = `
+          <input type="text" placeholder="${ph}" value="${escapeHtml(item.nome)}"
+            oninput="atualizarItemProducao(${item.id}, 'nome', this.value)" />
+          <input type="number" min="0" step="0.01" placeholder="0,00" value="${item.valor > 0 ? item.valor : ''}"
+            oninput="atualizarItemProducao(${item.id}, 'valor', this.value)" />
+          <input type="number" min="0" step="1" placeholder="0" value="${item.qtd > 0 ? item.qtd : ''}"
+            oninput="atualizarItemProducao(${item.id}, 'qtd', this.value)" />
+          <span class="pp-subtotal" id="ppSub_${item.id}">${formatarBRL(sub)}</span>
+          <button type="button" class="btn-icon-del" title="Remover serviço" onclick="removerItemProducao(${item.id})">×</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function adicionarItemProducao() {
+      const novoId = Date.now() + Math.floor(Math.random() * 10000);
+      appState.calc.producao.push({ id: novoId, nome: "", valor: 0, qtd: 0 });
+      renderizarListaProducao();
+      recalcularTudo();
+    }
+
+    function atualizarItemProducao(id, campo, valor) {
+      const item = appState.calc.producao.find(p => p.id === id);
+      if (!item) return;
+      if (campo === "nome") {
+        item.nome = valor;
+      } else {
+        item[campo] = Math.max(0, parseFloat(valor) || 0);
+      }
+      const subEl = document.getElementById("ppSub_" + id);
+      if (subEl) {
+        subEl.textContent = formatarBRL((Number(item.valor) || 0) * (Number(item.qtd) || 0));
+      }
+      recalcularTudo();
+    }
+
+    function removerItemProducao(id) {
+      if (appState.calc.producao.length <= 1) {
+        appState.calc.producao[0] = { id: appState.calc.producao[0].id, nome: "", valor: 0, qtd: 0 };
+        renderizarListaProducao();
+        recalcularTudo();
+        return;
+      }
+      appState.calc.producao = appState.calc.producao.filter(p => p.id !== id);
+      renderizarListaProducao();
+      recalcularTudo();
+    }
+
+    function calcularIrrf2026(baseTributavel) {
+      // Regra vigente 2026: isenção até R$ 5.000,00 mensais
+      if (baseTributavel <= 5000) return 0;
+      if (baseTributavel <= 7500) {
+        return Math.max(0, baseTributavel * 0.15 - 750);
+      }
+      return Math.max(0, baseTributavel * 0.275 - 1687.50);
+    }
+
+    function recalcularTudo() {
+      const c = appState.calc;
+      c.divisor = document.getElementById("divisorJornada").value || "210";
+      c.diasUteis = Math.max(1, parseInt(document.getElementById("diasUteis").value, 10) || 22);
+      c.diasDsr = Math.max(0, parseInt(document.getElementById("diasDsr").value, 10) || 0);
+      c.incluirDsr = document.getElementById("incluirDsr").checked;
+      c.salarioBase = Math.max(0, parseFloat(document.getElementById("salarioBase").value) || 0);
+      c.temPericulosidade = document.getElementById("temPericulosidade").checked;
+      c.he50 = Math.max(0, parseFloat(document.getElementById("he50").value) || 0);
+      c.he60 = Math.max(0, parseFloat(document.getElementById("he60").value) || 0);
+      c.he100 = Math.max(0, parseFloat(document.getElementById("he100").value) || 0);
+
+      const inssRaw = parseFloat(document.getElementById("aliquotaInss").value);
+      c.aliquotaInss = isNaN(inssRaw) ? 12 : Math.max(0, inssRaw);
+
+      c.outrosDescontos = Math.max(0, parseFloat(document.getElementById("outrosDescontos").value) || 0);
+      c.calcularIrrf = document.getElementById("calcularIrrf").checked;
+
+      const divisorNum = parseFloat(c.divisor) || 210;
+      const valorPeric = c.temPericulosidade ? c.salarioBase * 0.30 : 0;
+      const baseHora = c.salarioBase + valorPeric;
+      const valorHoraNormal = divisorNum > 0 ? baseHora / divisorNum : 0;
+
+      const valHe50 = c.he50 * valorHoraNormal * 1.5;
+      const valHe60 = c.he60 * valorHoraNormal * 1.6;
+      const valHe100 = c.he100 * valorHoraNormal * 2.0;
+      const totalHE = valHe50 + valHe60 + valHe100;
+      const totalHorasQtd = c.he50 + c.he60 + c.he100;
+
+      let totalPP = 0;
+      let totalServicosQtd = 0;
+      c.producao.forEach(p => {
+        totalPP += (Number(p.valor) || 0) * (Number(p.qtd) || 0);
+        totalServicosQtd += (Number(p.qtd) || 0);
+      });
+
+      const reflexoDsr = c.incluirDsr && c.diasUteis > 0
+        ? ((totalHE + totalPP) / c.diasUteis) * c.diasDsr
+        : 0;
+
+      const salarioBruto = c.salarioBase + valorPeric + totalHE + totalPP + reflexoDsr;
+      const descontoInss = salarioBruto * (c.aliquotaInss / 100);
+      const baseIrrf = Math.max(0, salarioBruto - descontoInss);
+      const descontoIrrf = c.calcularIrrf ? calcularIrrf2026(baseIrrf) : 0;
+      const totalDescontos = descontoInss + descontoIrrf + c.outrosDescontos;
+      const salarioLiquido = Math.max(0, salarioBruto - totalDescontos);
+
+      window._ultimoLiquidoCalculado = salarioLiquido;
+
+      // Atualiza Labels e KPIs
+      document.getElementById("lblHoraNormal").textContent = formatarBRL(valorHoraNormal);
+      document.getElementById("lblDivisorAtivo").textContent = divisorNum + "h";
+      document.getElementById("lblPericulosidade").textContent = formatarBRL(valorPeric);
+      document.getElementById("lblValorDsr").textContent = formatarBRL(reflexoDsr);
+
+      document.getElementById("subHe50").textContent = `${formatarBRL(valorHoraNormal * 1.5)}/h • ${formatarBRL(valHe50)}`;
+      document.getElementById("subHe60").textContent = `${formatarBRL(valorHoraNormal * 1.6)}/h • ${formatarBRL(valHe60)}`;
+      document.getElementById("subHe100").textContent = `${formatarBRL(valorHoraNormal * 2.0)}/h • ${formatarBRL(valHe100)}`;
+      document.getElementById("lblIrrf").textContent = formatarBRL(descontoIrrf);
+
+      document.getElementById("kpiBruto").textContent = formatarBRL(salarioBruto);
+      document.getElementById("kpiHE").textContent = formatarBRL(totalHE);
+      document.getElementById("kpiHESub").textContent = `${totalHorasQtd}h lançadas`;
+      document.getElementById("kpiPP").textContent = formatarBRL(totalPP);
+      document.getElementById("kpiPPSub").textContent = `${totalServicosQtd} serviços realizados`;
+      document.getElementById("kpiLiquido").textContent = formatarBRL(salarioLiquido);
+
+      // Renderiza Espelho de Holerite
+      const tbody = document.getElementById("holeriteBody");
+      tbody.innerHTML = `
+        <tr><td>Salário Base</td><td class="val-pos">${formatarBRL(c.salarioBase)}</td></tr>
+        <tr><td>Adic. Periculosidade (30%)</td><td class="val-pos">${formatarBRL(valorPeric)}</td></tr>
+        <tr><td>Horas Extras (50% / 60% / 100%)</td><td class="val-pos">${formatarBRL(totalHE)}</td></tr>
+        <tr><td>Produção Remunerada (PP)</td><td class="val-pos">${formatarBRL(totalPP)}</td></tr>
+        <tr><td>Reflexo DSR (HE + Produção)</td><td class="val-pos">${formatarBRL(reflexoDsr)}</td></tr>
+        <tr><td><strong>Total Proventos (Bruto)</strong></td><td class="val-pos" style="color:var(--blue);">${formatarBRL(salarioBruto)}</td></tr>
+        <tr><td>INSS (${c.aliquotaInss}%)</td><td class="val-neg">- ${formatarBRL(descontoInss)}</td></tr>
+        <tr><td>IRRF 2026</td><td class="val-neg">- ${formatarBRL(descontoIrrf)}</td></tr>
+        <tr><td>Outros Descontos / VT</td><td class="val-neg">- ${formatarBRL(c.outrosDescontos)}</td></tr>
+        <tr class="payslip-total-row">
+          <td>SALÁRIO LÍQUIDO</td>
+          <td>${formatarBRL(salarioLiquido)}</td>
+        </tr>
+      `;
+
+      salvarNoLocalStorage();
+    }
+
+    function enviarParaFindControl() {
+      const liq = Number(window._ultimoLiquidoCalculado) || 0;
+      appState.fin.salarioLiquido = Number(liq.toFixed(2));
+      document.getElementById("finSalarioBase").value = liq > 0 ? liq.toFixed(2) : "";
+      salvarNoLocalStorage();
+      trocarAbaPrincipal("fin");
+      mostrarToast("Salário líquido (" + formatarBRL(liq) + ") enviado para o FindControlPro!");
+    }
+
+    function copiarResumoWhatsApp() {
+      const c = appState.calc;
+      const bruto = document.getElementById("kpiBruto").textContent;
+      const he = document.getElementById("kpiHE").textContent;
+      const pp = document.getElementById("kpiPP").textContent;
+      const liq = document.getElementById("kpiLiquido").textContent;
+
+      const itensPP = c.producao
+        .filter(p => (Number(p.valor) || 0) * (Number(p.qtd) || 0) > 0)
+        .map(p => `  • ${p.nome || "Serviço"}: ${p.qtd}x ${formatarBRL(p.valor)} = ${formatarBRL(p.qtd * p.valor)}`)
+        .join("\n");
+
+      const texto = [
+        "*📊 RESUMO SALARIAL — CALCTELECOM 5x2 (SINTTEL/PR)*",
+        `• *Jornada:* Divisor ${c.divisor}h (${c.diasUteis} dias úteis / ${c.diasDsr} DSR)`,
+        `• *Salário Base:* ${formatarBRL(c.salarioBase)}`,
+        `• *Periculosidade (30%):* ${c.temPericulosidade ? "Sim" : "Não"}`,
+        `• *Total Horas Extras:* ${he}`,
+        `• *Total Produção (PP):* ${pp}`,
+        itensPP ? itensPP : null,
+        `• *Salário Bruto:* ${bruto}`,
+        `• *INSS:* ${c.aliquotaInss}%`,
+        `• *SALÁRIO LÍQUIDO:* *${liq}*`,
+        "",
+        "_Criado por Douglas Martins • @douglasmartinns__"
+      ].filter(Boolean).join("\n");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(() => {
+          mostrarToast("Resumo copiado para a área de transferência!");
+        }).catch(() => {
+          mostrarToast("Não foi possível copiar automaticamente.");
+        });
+      } else {
+        mostrarToast("Cópia automática indisponível neste navegador.");
+      }
+    }
+
+    // =========================================================================
+    // LÓGICA DO FINDCONTROLPRO (ABA 2)
+    // =========================================================================
+    function sincronizarLiquidoAgora() {
+      const liq = Number(window._ultimoLiquidoCalculado) || 0;
+      appState.fin.salarioLiquido = Number(liq.toFixed(2));
+      document.getElementById("finSalarioBase").value = liq > 0 ? liq.toFixed(2) : "";
+      renderizarFinanceiro();
+      mostrarToast("Salário líquido sincronizado: " + formatarBRL(liq));
+    }
+
+    function adicionarDespesa() {
+      const desc = document.getElementById("despDesc").value.trim();
+      const valor = parseFloat(document.getElementById("despValor").value) || 0;
+      const cat = document.getElementById("despCat").value;
+      const tipo = document.getElementById("despTipo").value;
+
+      if (!desc || valor <= 0) {
+        mostrarToast("Informe a descrição e um valor maior que zero.");
+        return;
+      }
+
+      appState.fin.despesas.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        desc,
+        valor,
+        cat,
+        tipo
+      });
+
+      document.getElementById("despDesc").value = "";
+      document.getElementById("despValor").value = "";
+      renderizarFinanceiro();
+      mostrarToast("Despesa adicionada ao orçamento.");
+    }
+
+    function removerDespesa(id) {
+      appState.fin.despesas = appState.fin.despesas.filter(d => d.id !== id);
+      renderizarFinanceiro();
+    }
+
+    function adicionarItemFatura() {
+      const desc = document.getElementById("fatDesc").value.trim();
+      const valor = parseFloat(document.getElementById("fatValor").value) || 0;
+      const tag = document.getElementById("fatTag").value;
+      const parcela = document.getElementById("fatParcela").value.trim() || "1/1";
+
+      if (!desc || valor <= 0) {
+        mostrarToast("Informe o estabelecimento e o valor da parcela.");
+        return;
+      }
+
+      appState.fin.fatura.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        desc,
+        valor,
+        tag,
+        parcela
+      });
+
+      document.getElementById("fatDesc").value = "";
+      document.getElementById("fatValor").value = "";
+      document.getElementById("fatParcela").value = "";
+      renderizarFinanceiro();
+      mostrarToast("Compra lançada na fatura.");
+    }
+
+    function removerItemFatura(id) {
+      appState.fin.fatura = appState.fin.fatura.filter(f => f.id !== id);
+      renderizarFinanceiro();
+    }
+
+    function adicionarDivida() {
+      const nome = document.getElementById("divNome").value.trim();
+      const saldo = parseFloat(document.getElementById("divSaldo").value) || 0;
+      const juros = parseFloat(document.getElementById("divJuros").value) || 0;
+      const minima = parseFloat(document.getElementById("divMinima").value) || 0;
+
+      if (!nome || saldo <= 0 || minima <= 0) {
+        mostrarToast("Preencha nome, saldo devedor e parcela mínima.");
+        return;
+      }
+
+      appState.fin.dividas.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        nome,
+        saldo,
+        juros,
+        minima
+      });
+
+      document.getElementById("divNome").value = "";
+      document.getElementById("divSaldo").value = "";
+      document.getElementById("divJuros").value = "";
+      document.getElementById("divMinima").value = "";
+      renderizarFinanceiro();
+      mostrarToast("Dívida incluída no simulador.");
+    }
+
+    function removerDivida(id) {
+      appState.fin.dividas = appState.fin.dividas.filter(d => d.id !== id);
+      renderizarFinanceiro();
+    }
+
+    function simularQuitacao(dividasOriginais, aporteExtra, modo) {
+      if (!dividasOriginais.length) return null;
+      let lista = dividasOriginais.map(d => ({ ...d }));
+      if (modo === "snowball") {
+        lista.sort((a, b) => a.saldo - b.saldo);
+      } else {
+        lista.sort((a, b) => b.juros - a.juros);
+      }
+
+      const ordem = lista.map(d => d.nome);
+      let meses = 0;
+      let jurosTotais = 0;
+      const maxMeses = 240;
+
+      while (lista.some(d => d.saldo > 0.01) && meses < maxMeses) {
+        meses++;
+        let extraDisponivel = aporteExtra;
+
+        // 1. Aplica juros e paga parcelas mínimas (ou libera parcela de dívida já quitada)
+        lista.forEach(d => {
+          if (d.saldo <= 0.01) {
+            extraDisponivel += d.minima;
+            return;
+          }
+          const juroMes = d.saldo * (d.juros / 100);
+          jurosTotais += juroMes;
+          d.saldo += juroMes;
+
+          const pagMin = Math.min(d.saldo, d.minima);
+          d.saldo -= pagMin;
+          if (pagMin < d.minima) {
+            extraDisponivel += (d.minima - pagMin);
+          }
+        });
+
+        // 2. Direciona aporte extra para a dívida alvo da estratégia
+        for (let i = 0; i < lista.length; i++) {
+          if (lista[i].saldo > 0.01 && extraDisponivel > 0) {
+            const abatimento = Math.min(lista[i].saldo, extraDisponivel);
+            lista[i].saldo -= abatimento;
+            extraDisponivel -= abatimento;
+          }
+        }
+      }
+
+      return { meses, jurosTotais, ordem };
+    }
+
+    function renderizarFinanceiro() {
+      const f = appState.fin;
+      f.salarioLiquido = Math.max(0, parseFloat(document.getElementById("finSalarioBase").value) || 0);
+      f.rendaExtra = Math.max(0, parseFloat(document.getElementById("finRendaExtra").value) || 0);
+      f.aporteExtraDivida = Math.max(0, parseFloat(document.getElementById("divAporteExtra").value) || 0);
+
+      const rendaTotal = f.salarioLiquido + f.rendaExtra;
+      const totalDespesas = f.despesas.reduce((acc, d) => acc + (Number(d.valor) || 0), 0);
+      const totalFatura = f.fatura.reduce((acc, item) => acc + (Number(item.valor) || 0), 0);
+      const totalSuperfluos = f.fatura
+        .filter(item => item.tag === "Supérfluo")
+        .reduce((acc, item) => acc + (Number(item.valor) || 0), 0);
+
+      const saldoLivre = rendaTotal - totalDespesas;
+      const pctComprometido = rendaTotal > 0 ? Math.min(100, (totalDespesas / rendaTotal) * 100) : 0;
+
+      document.getElementById("finKpiRenda").textContent = formatarBRL(rendaTotal);
+      document.getElementById("finKpiDespesas").textContent = formatarBRL(totalDespesas);
+      document.getElementById("finKpiComprometido").textContent = `${pctComprometido.toFixed(1)}% da renda comprometida`;
+      document.getElementById("finKpiFatura").textContent = formatarBRL(totalFatura);
+      document.getElementById("finKpiSuperfluos").textContent = `Supérfluos: ${formatarBRL(totalSuperfluos)}`;
+      document.getElementById("finKpiSaldo").textContent = formatarBRL(saldoLivre);
+      document.getElementById("finKpiSaldo").style.color = saldoLivre >= 0 ? "var(--emerald)" : "#fda4af";
+
+      // Barra de comprometimento
+      document.getElementById("tagSaudeOrc").textContent = `${pctComprometido.toFixed(1)}% usado`;
+      const bar = document.getElementById("barComprometimento");
+      bar.style.width = pctComprometido + "%";
+      bar.style.background = pctComprometido > 85
+        ? "var(--rose)"
+        : pctComprometido > 65
+          ? "var(--amber)"
+          : "linear-gradient(90deg, var(--emerald), var(--blue))";
+
+      document.getElementById("msgSaudeOrc").textContent = rendaTotal === 0
+        ? "Informe seu salário líquido ou renda extra para calcular o saldo livre."
+        : saldoLivre >= 0
+          ? `Você possui ${formatarBRL(saldoLivre)} livres após cobrir todas as despesas lançadas.`
+          : `Atenção: suas despesas superam a renda em ${formatarBRL(Math.abs(saldoLivre))}.`;
+
+      // Lista de Despesas
+      const listaDespEl = document.getElementById("listaDespesas");
+      if (!f.despesas.length) {
+        listaDespEl.innerHTML = `<p style="font-size:0.84rem;color:var(--text-dim);">Nenhuma despesa lançada ainda.</p>`;
+      } else {
+        listaDespEl.innerHTML = `<table class="payslip-table">
+          <thead><tr><th>Despesa</th><th>Categoria</th><th>Valor</th><th></th></tr></thead>
+          <tbody>
+            ${f.despesas.map(d => `
+              <tr>
+                <td><strong>${escapeHtml(d.desc)}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(d.tipo)}</span></td>
+                <td>${escapeHtml(d.cat)}</td>
+                <td class="val-neg">${formatarBRL(d.valor)}</td>
+                <td><button type="button" class="btn-icon-del" style="width:28px;height:28px;font-size:0.95rem;" onclick="removerDespesa(${d.id})">×</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+      }
+
+      // Lista de Fatura
+      document.getElementById("tagEconomiaFatura").textContent = `Economia potencial: ${formatarBRL(totalSuperfluos)}`;
+      const listaFatEl = document.getElementById("listaFatura");
+      if (!f.fatura.length) {
+        listaFatEl.innerHTML = `<p style="font-size:0.84rem;color:var(--text-dim);">Nenhum lançamento na fatura do cartão.</p>`;
+      } else {
+        listaFatEl.innerHTML = `<table class="payslip-table">
+          <thead><tr><th>Compra</th><th>Tag</th><th>Valor</th><th></th></tr></thead>
+          <tbody>
+            ${f.fatura.map(item => {
+              const cls = item.tag === "Essencial" ? "tag-essencial" : item.tag === "Supérfluo" ? "tag-superfluo" : "tag-parcelado";
+              return `
+                <tr>
+                  <td><strong>${escapeHtml(item.desc)}</strong> <span style="font-size:0.75rem;color:var(--text-muted);">(${escapeHtml(item.parcela)})</span></td>
+                  <td><span class="badge-tag ${cls}">${escapeHtml(item.tag)}</span></td>
+                  <td class="val-pos">${formatarBRL(item.valor)}</td>
+                  <td><button type="button" class="btn-icon-del" style="width:28px;height:28px;font-size:0.95rem;" onclick="removerItemFatura(${item.id})">×</button></td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>`;
+      }
+
+      // Lista de Dívidas e Simulador
+      const listaDivEl = document.getElementById("listaDividas");
+      const resEstEl = document.getElementById("resultadoEstrategias");
+      if (!f.dividas.length) {
+        listaDivEl.innerHTML = `<p style="font-size:0.84rem;color:var(--text-dim);">Cadastre suas dívidas acima para comparar Bola de Neve e Avalanche.</p>`;
+        resEstEl.innerHTML = "";
+      } else {
+        listaDivEl.innerHTML = `<table class="payslip-table">
+          <thead><tr><th>Credor</th><th>Saldo</th><th>Juros</th><th>Mínima</th><th></th></tr></thead>
+          <tbody>
+            ${f.dividas.map(d => `
+              <tr>
+                <td><strong>${escapeHtml(d.nome)}</strong></td>
+                <td>${formatarBRL(d.saldo)}</td>
+                <td>${d.juros}% a.m.</td>
+                <td>${formatarBRL(d.minima)}</td>
+                <td><button type="button" class="btn-icon-del" style="width:28px;height:28px;font-size:0.95rem;" onclick="removerDivida(${d.id})">×</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+
+        const snow = simularQuitacao(f.dividas, f.aporteExtraDivida, "snowball");
+        const aval = simularQuitacao(f.dividas, f.aporteExtraDivida, "avalanche");
+        const economiaJuros = Math.max(0, snow.jurosTotais - aval.jurosTotais);
+        const prazoSnow = snow.meses >= 240 ? "240+ meses" : `${snow.meses} meses`;
+        const prazoAval = aval.meses >= 240 ? "240+ meses" : `${aval.meses} meses`;
+
+        resEstEl.innerHTML = `
+          <div class="strategy-box">
+            <h4>❄️ Método Bola de Neve (Menor Saldo Primeiro)</h4>
+            <div class="strategy-metric">${prazoSnow}</div>
+            <p style="font-size:0.83rem;color:var(--text-muted);">Juros totais estimados: <strong style="color:#fda4af;">${formatarBRL(snow.jurosTotais)}</strong></p>
+            <p style="font-size:0.78rem;color:var(--text-dim);margin-top:6px;">Ordem: ${snow.ordem.map(escapeHtml).join(" → ")}</p>
+          </div>
+          <div class="strategy-box" style="border-color:rgba(16,185,129,0.45);">
+            <h4>🏔️ Método Avalanche (Maior Juros Primeiro)</h4>
+            <div class="strategy-metric">${prazoAval}</div>
+            <p style="font-size:0.83rem;color:var(--text-muted);">Juros totais estimados: <strong style="color:var(--emerald);">${formatarBRL(aval.jurosTotais)}</strong></p>
+            <p style="font-size:0.78rem;color:var(--blue);margin-top:6px;">Economia de juros: <strong>${formatarBRL(economiaJuros)}</strong> • Ordem: ${aval.ordem.map(escapeHtml).join(" → ")}</p>
+          </div>
+        `;
+      }
+
+      salvarNoLocalStorage();
+    }
+
+    // =========================================================================
+    // BACKUP LOCAL (.JSON) E ZERAR TUDO
+    // =========================================================================
+    function exportarJsonLocal() {
+      const payload = {
+        app: "CalcTelecom 5x2 & FindControlPro",
+        autor: "Douglas Martins (@douglasmartinns_)",
+        exportadoEm: new Date().toISOString(),
+        dados: appState
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = DRIVE_BACKUP_FILENAME;
+      a.click();
+      URL.revokeObjectURL(url);
+      mostrarToast("Arquivo de backup JSON baixado!");
+    }
+
+    function importarJsonLocal(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const dados = parsed.dados || parsed;
+          if (!dados.calc || !dados.fin) throw new Error("Formato inválido");
+          const base = criarEstadoInicial();
+          appState = {
+            calc: { ...base.calc, ...dados.calc },
+            fin: { ...base.fin, ...dados.fin }
+          };
+          salvarNoLocalStorage();
+          preencherInputsCalc();
+          recalcularTudo();
+          renderizarFinanceiro();
+          mostrarToast("Backup JSON importado com sucesso!");
+        } catch (err) {
+          mostrarToast("Arquivo JSON inválido ou corrompido.");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function zerarTudo() {
+      appState = criarEstadoInicial();
+      salvarNoLocalStorage();
+      preencherInputsCalc();
+      recalcularTudo();
+      renderizarFinanceiro();
+      mostrarToast("Todos os valores foram zerados (INSS 12% e Periculosidade 30% mantidos).");
+    }
+
+    // =========================================================================
+    // INTEGRAÇÃO GOOGLE DRIVE API v3 (SALVAR E RESTAURAR POR USUÁRIO)
+    // =========================================================================
+    function iniciarFluxoDrive(acao) {
+      if (window.location.protocol === "file:") {
+        atualizarStatusDrive("Abra via HTTPS (Netlify/GitHub) para conectar ao Google Drive", "error");
+        mostrarToast("O login do Google exige que o site esteja hospedado (HTTPS) ou em localhost.");
+        return;
+      }
+
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        atualizarStatusDrive("Carregando biblioteca do Google...", "working");
+        mostrarToast("Aguarde 1 segundo enquanto o módulo do Google carrega.");
+        return;
+      }
+
+      pendingDriveAction = acao;
+
+      if (!googleTokenClient) {
+        googleTokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: GOOGLE_CLIENT_ID,
+          scope: GOOGLE_DRIVE_SCOPE,
+          callback: async (tokenResponse) => {
+            if (tokenResponse.error) {
+              atualizarStatusDrive("Autorização cancelada ou domínio não autorizado", "error");
+              mostrarToast("Erro na autenticação Google: " + tokenResponse.error);
+              return;
+            }
+            if (tokenResponse.access_token) {
+              googleAccessToken = tokenResponse.access_token;
+              if (pendingDriveAction === "save") {
+                await executarSalvarNoDrive();
+              } else if (pendingDriveAction === "load") {
+                await executarRestaurarDoDrive();
+              }
+            }
+          }
+        });
+      }
+
+      atualizarStatusDrive("Aguardando permissão na conta Google...", "working");
+      googleTokenClient.requestAccessToken({ prompt: googleAccessToken ? "" : "consent" });
+    }
+
+    async function buscarArquivoBackupNoDrive() {
+      const query = encodeURIComponent(`name='${DRIVE_BACKUP_FILENAME}' and trashed=false`);
+      const resp = await fetch(
+        `https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name,modifiedTime)&spaces=drive`,
+        {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        }
+      );
+      if (!resp.ok) {
+        throw new Error("Falha ao consultar o Google Drive (HTTP " + resp.status + ")");
+      }
+      const data = await resp.json();
+      return data.files && data.files.length > 0 ? data.files[0] : null;
+    }
+
+    async function executarSalvarNoDrive() {
+      try {
+        atualizarStatusDrive("Salvando backup no seu Google Drive...", "working");
+        const existente = await buscarArquivoBackupNoDrive();
+
+        const payload = {
+          app: "CalcTelecom 5x2 & FindControlPro",
+          autor: "Douglas Martins (@douglasmartinns_)",
+          atualizadoEm: new Date().toISOString(),
+          dados: appState
+        };
+
+        const metadata = {
+          name: DRIVE_BACKUP_FILENAME,
+          mimeType: "application/json"
+        };
+
+        const formData = new FormData();
+        formData.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+        formData.append("file", new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+
+        const endpoint = existente
+          ? `https://www.googleapis.com/upload/drive/v3/files/${existente.id}?uploadType=multipart`
+          : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
+
+        const method = existente ? "PATCH" : "POST";
+
+        const uploadResp = await fetch(endpoint, {
+          method,
+          headers: { Authorization: `Bearer ${googleAccessToken}` },
+          body: formData
+        });
+
+        if (!uploadResp.ok) {
+          throw new Error("Erro ao gravar arquivo no Drive (HTTP " + uploadResp.status + ")");
+        }
+
+        const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        atualizarStatusDrive(`Salvo no seu Google Drive às ${hora}`, "ready");
+        mostrarToast("Backup salvo com sucesso no seu Google Drive!");
+      } catch (err) {
+        console.error(err);
+        atualizarStatusDrive("Erro ao salvar no Google Drive", "error");
+        mostrarToast(err.message || "Falha ao salvar no Google Drive.");
+      }
+    }
+
+    async function executarRestaurarDoDrive() {
+      try {
+        atualizarStatusDrive("Buscando backup no seu Google Drive...", "working");
+        const existente = await buscarArquivoBackupNoDrive();
+
+        if (!existente) {
+          atualizarStatusDrive("Nenhum backup encontrado neste Google Drive", "error");
+          mostrarToast("Nenhum backup encontrado nesta conta Google. Salve primeiro!");
+          return;
+        }
+
+        const downloadResp = await fetch(
+          `https://www.googleapis.com/drive/v3/files/${existente.id}?alt=media`,
+          {
+            headers: { Authorization: `Bearer ${googleAccessToken}` }
+          }
+        );
+
+        if (!downloadResp.ok) {
+          throw new Error("Erro ao baixar backup do Drive (HTTP " + downloadResp.status + ")");
+        }
+
+        const parsed = await downloadResp.json();
+        const dados = parsed.dados || parsed;
+        if (!dados.calc || !dados.fin) {
+          throw new Error("O arquivo de backup encontrado está em formato inválido.");
+        }
+
+        const base = criarEstadoInicial();
+        appState = {
+          calc: { ...base.calc, ...dados.calc },
+          fin: { ...base.fin, ...dados.fin }
+        };
+
+        salvarNoLocalStorage();
+        preencherInputsCalc();
+        recalcularTudo();
+        renderizarFinanceiro();
+
+        const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        atualizarStatusDrive(`Restaurado do Google Drive às ${hora}`, "ready");
+        mostrarToast("Dados restaurados do seu Google Drive com sucesso!");
+      } catch (err) {
+        console.error(err);
+        atualizarStatusDrive("Erro ao restaurar do Google Drive", "error");
+        mostrarToast(err.message || "Falha ao restaurar do Google Drive.");
+      }
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO DO APLICATIVO
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      preencherInputsCalc();
+      recalcularTudo();
+      renderizarFinanceiro();
+    });
+  </script>
+</body>
+</html>
